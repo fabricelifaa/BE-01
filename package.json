@@ -1,0 +1,58 @@
+{
+  "name": "task-api",
+  "version": "1.0.0",
+  "description": "Production-shaped CRUD API for a to-do list — Express 5, Redis cache, rate limiting, sanitization and OpenAPI docs (FlyRank W2 · A1)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"**/*.{js,json,md}\"",
+    "audit": "npm audit --omit=dev --audit-level=high",
+    "check": "npm run lint && npm run audit && npm test",
+    "redis:up": "docker compose up -d redis",
+    "redis:down": "docker compose down"
+  },
+  "keywords": [
+    "express",
+    "crud",
+    "rest",
+    "openapi",
+    "redis",
+    "rate-limiting"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "compression": "^1.8.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "ioredis": "^5.8.1",
+    "pino": "^9.13.0",
+    "pino-http": "^10.5.0",
+    "rate-limit-redis": "^4.2.2",
+    "sanitize-html": "^2.17.0",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.1.11"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.36.0",
+    "eslint": "^9.36.0",
+    "eslint-plugin-security": "^3.0.1",
+    "globals": "^16.4.0",
+    "pino-pretty": "^13.1.1",
+    "prettier": "^3.6.2",
+    "supertest": "^7.1.4",
+    "vitest": "^3.2.4"
+  }
+}

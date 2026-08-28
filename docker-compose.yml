@@ -1,0 +1,21 @@
+# Optional local Redis.
+#
+# The API does not need this file to run — without it the cache falls back to
+# an in-process map. Start it only when you want to see `"cache": "redis"` in
+# /health and shared rate-limit counters.
+#
+#   docker compose up -d redis     (or: npm run redis:up)
+#   REDIS_URL=redis://127.0.0.1:6379 npm start
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: task-api-redis
+    command: ['redis-server', '--save', '', '--appendonly', 'no', '--maxmemory', '128mb', '--maxmemory-policy', 'allkeys-lru']
+    ports:
+      - '127.0.0.1:6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
