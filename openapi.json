@@ -1,0 +1,259 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Task API",
+    "version": "1.0",
+    "description": "A small CRUD API for a to-do list. Tasks live in memory and are lost when the server restarts."
+  },
+  "servers": [{ "url": "http://localhost:3000", "description": "Local development" }],
+  "tags": [
+    { "name": "tasks", "description": "Create, read, update and delete tasks" },
+    { "name": "meta", "description": "Service information and helpers" }
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "tags": ["meta"],
+        "summary": "Describe this API",
+        "responses": {
+          "200": {
+            "description": "API name, version and available endpoints",
+            "content": {
+              "application/json": {
+                "example": { "name": "Task API", "version": "1.0", "endpoints": ["/tasks"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": ["meta"],
+        "summary": "Liveness check",
+        "responses": {
+          "200": {
+            "description": "The server is alive",
+            "content": { "application/json": { "example": { "status": "ok" } } }
+          }
+        }
+      }
+    },
+    "/stats": {
+      "get": {
+        "tags": ["meta"],
+        "summary": "Count tasks by state",
+        "responses": {
+          "200": {
+            "description": "Totals computed from the current list",
+            "content": { "application/json": { "example": { "total": 3, "done": 1, "open": 2 } } }
+          }
+        }
+      }
+    },
+    "/reset": {
+      "post": {
+        "tags": ["meta"],
+        "summary": "Restore the three example tasks",
+        "responses": {
+          "200": {
+            "description": "The freshly seeded list",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Task" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks": {
+      "get": {
+        "tags": ["tasks"],
+        "summary": "List tasks",
+        "parameters": [
+          {
+            "name": "done",
+            "in": "query",
+            "description": "Keep only finished (true) or unfinished (false) tasks",
+            "schema": { "type": "string", "enum": ["true", "false"] }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Keep only tasks whose title contains this word",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of tasks to return",
+            "schema": { "type": "integer", "minimum": 1 }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "How many tasks to skip before returning results",
+            "schema": { "type": "integer", "minimum": 0 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The matching tasks",
+            "content": {
+              "application/json": {
+                "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Task" } }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": ["tasks"],
+        "summary": "Create a task",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NewTask" },
+              "example": { "title": "Buy milk" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created task",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Task" },
+                "example": { "id": 4, "title": "Buy milk", "done": false }
+              }
+            }
+          },
+          "400": {
+            "description": "title is missing, empty, or not a string",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Field 'title' is required" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/tasks/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Numeric id of the task",
+          "schema": { "type": "integer" }
+        }
+      ],
+      "get": {
+        "tags": ["tasks"],
+        "summary": "Get one task",
+        "responses": {
+          "200": {
+            "description": "The task",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Task" } }
+            }
+          },
+          "404": {
+            "description": "No task has that id",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Task 99 not found" }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["tasks"],
+        "summary": "Update a task",
+        "description": "Send title, done, or both. At least one of them is required.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/UpdateTask" },
+              "example": { "title": "Buy oat milk", "done": true }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated task",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Task" } }
+            }
+          },
+          "400": {
+            "description": "Empty or invalid body",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" },
+                "example": { "error": "Request body must contain 'title' and/or 'done'" }
+              }
+            }
+          },
+          "404": {
+            "description": "No task has that id",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": ["tasks"],
+        "summary": "Delete a task",
+        "responses": {
+          "204": { "description": "Deleted. No body is returned." },
+          "404": {
+            "description": "No task has that id",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Error" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Task": {
+        "type": "object",
+        "required": ["id", "title", "done"],
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "title": { "type": "string", "example": "Buy milk" },
+          "done": { "type": "boolean", "example": false }
+        }
+      },
+      "NewTask": {
+        "type": "object",
+        "required": ["title"],
+        "properties": { "title": { "type": "string", "minLength": 1, "example": "Buy milk" } }
+      },
+      "UpdateTask": {
+        "type": "object",
+        "minProperties": 1,
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "example": "Buy oat milk" },
+          "done": { "type": "boolean", "example": true }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": { "error": { "type": "string", "example": "Task 99 not found" } }
+      }
+    }
+  }
+}
